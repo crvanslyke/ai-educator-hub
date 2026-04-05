@@ -10,28 +10,50 @@ import Footer from "@/components/Footer";
 
 const Auth = () => {
   const [email, setEmail] = useState("");
+  const [code, setCode] = useState("");
   const [loading, setLoading] = useState(false);
   const [sent, setSent] = useState(false);
 
-  const handleLogin = async (e: React.FormEvent) => {
+  const handleSendCode = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!email.trim()) return;
 
     setLoading(true);
     const { error } = await supabase.auth.signInWithOtp({
-      email: email.trim(),
+      email: email.trim().toLowerCase(),
       options: {
+        shouldCreateUser: true,
         emailRedirectTo: window.location.origin,
       },
     });
 
     if (error) {
-      toast.error(
-        `Something went wrong. Please try again or contact craig@AIGoesToCollege.com`,
-      );
+      toast.error("Something went wrong. Please try again or contact craig@AIGoesToCollege.com");
     } else {
       setSent(true);
+      toast.success("Check your email for your sign-in code.");
     }
+
+    setLoading(false);
+  };
+
+  const handleVerifyCode = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!email.trim() || !code.trim()) return;
+
+    setLoading(true);
+    const { error } = await supabase.auth.verifyOtp({
+      email: email.trim().toLowerCase(),
+      token: code.trim(),
+      type: "email",
+    });
+
+    if (error) {
+      toast.error("Invalid or expired code. Please request a new one or contact craig@AIGoesToCollege.com");
+    } else {
+      toast.success("Signed in successfully.");
+    }
+
     setLoading(false);
   };
 
@@ -51,26 +73,12 @@ const Auth = () => {
           <CardHeader className="text-center">
             <CardTitle className="text-2xl">Welcome to the Learning Lab</CardTitle>
             <CardDescription>
-              Enter your email to receive a magic link. No password needed.
+              Request access with your email, then enter the sign-in code from your inbox.
             </CardDescription>
           </CardHeader>
           <CardContent>
-            {sent ? (
-              <div className="text-center space-y-4">
-                <div className="text-4xl">✉️</div>
-                <p className="font-medium">Check your email!</p>
-                <p className="text-sm text-muted-foreground">
-                  We sent a magic link to <strong>{email}</strong>. Click it to sign in.
-                </p>
-                <p className="text-xs text-muted-foreground">
-                  Didn't receive it? Check spam or{" "}
-                  <a href="mailto:craig@AIGoesToCollege.com" className="text-primary hover:underline">
-                    contact support
-                  </a>.
-                </p>
-              </div>
-            ) : (
-              <form onSubmit={handleLogin} className="space-y-4">
+            {!sent ? (
+              <form onSubmit={handleSendCode} className="space-y-4">
                 <div className="space-y-2">
                   <Label htmlFor="email">Email Address</Label>
                   <Input
@@ -83,10 +91,62 @@ const Auth = () => {
                   />
                 </div>
                 <Button type="submit" className="w-full" disabled={loading}>
-                  {loading ? "Sending..." : "Send Magic Link"}
+                  {loading ? "Sending..." : "Email Me a Sign-In Code"}
                 </Button>
                 <p className="text-xs text-center text-muted-foreground">
-                  New here? We'll create your account automatically. You'll complete a short profile after signing in.
+                  New here? We’ll create your account automatically after verification, then route you to the educator profile form.
+                </p>
+              </form>
+            ) : (
+              <form onSubmit={handleVerifyCode} className="space-y-4">
+                <div className="space-y-2">
+                  <Label htmlFor="email-confirm">Email Address</Label>
+                  <Input
+                    id="email-confirm"
+                    type="email"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    required
+                  />
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="code">6-digit Sign-In Code</Label>
+                  <Input
+                    id="code"
+                    inputMode="numeric"
+                    pattern="[0-9]{6}"
+                    maxLength={6}
+                    placeholder="123456"
+                    value={code}
+                    onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
+                    required
+                  />
+                </div>
+
+                <Button type="submit" className="w-full" disabled={loading || code.length !== 6}>
+                  {loading ? "Verifying..." : "Verify Code"}
+                </Button>
+
+                <Button
+                  type="button"
+                  variant="ghost"
+                  className="w-full"
+                  disabled={loading}
+                  onClick={() => {
+                    setSent(false);
+                    setCode("");
+                  }}
+                >
+                  Use a different email / request a new code
+                </Button>
+
+                <p className="text-xs text-center text-muted-foreground">
+                  If the email client opens a separate browser window, ignore the link and use the code here in the preview instead. Need help?{" "}
+                  <a href="mailto:craig@AIGoesToCollege.com" className="text-primary hover:underline">
+                    Contact support
+                  </a>
+                  .
                 </p>
               </form>
             )}
