@@ -18,42 +18,23 @@ import {
 interface MagicLinkEmailProps {
   siteName: string
   confirmationUrl: string
-  token?: string
 }
 
 export const MagicLinkEmail = ({
   siteName,
   confirmationUrl,
-  token,
 }: MagicLinkEmailProps) => (
   <Html lang="en" dir="ltr">
     <Head />
-    <Preview>Your sign-in code for {siteName}</Preview>
+    <Preview>Your sign-in link for {siteName}</Preview>
     <Body style={main}>
       <Container style={container}>
         <Heading style={h1}>Sign in to {siteName}</Heading>
 
-        {token && (
-          <>
-            <Text style={text}>
-              Enter this 6-digit code on the sign-in page:
-            </Text>
-            <Section style={codeContainer}>
-              <Text style={codeStyle}>{token}</Text>
-            </Section>
-            <Hr style={divider} />
-            <Text style={textSmall}>
-              Or click the button below to sign in directly:
-            </Text>
-          </>
-        )}
-
-        {!token && (
-          <Text style={text}>
-            Click the button below to sign in to {siteName}. This link will
-            expire shortly.
-          </Text>
-        )}
+        <Text style={text}>
+          Click the button below to sign in to {siteName}. This link will
+          expire shortly.
+        </Text>
 
         <Button style={button} href={confirmationUrl}>
           Sign In to the Learning Lab
@@ -83,31 +64,6 @@ const text = {
   color: '#55575d',
   lineHeight: '1.5',
   margin: '0 0 20px',
-}
-const textSmall = {
-  fontSize: '13px',
-  color: '#6b7280',
-  lineHeight: '1.5',
-  margin: '0 0 16px',
-}
-const codeContainer = {
-  background: '#f5f3ee',
-  borderRadius: '8px',
-  padding: '16px',
-  textAlign: 'center' as const,
-  margin: '0 0 20px',
-}
-const codeStyle = {
-  fontFamily: 'Courier, monospace',
-  fontSize: '32px',
-  fontWeight: 'bold' as const,
-  letterSpacing: '6px',
-  color: '#1B2A4A',
-  margin: '0',
-}
-const divider = {
-  borderColor: '#e5e7eb',
-  margin: '20px 0',
 }
 const button = {
   backgroundColor: '#1B2A4A',
