@@ -65,31 +65,6 @@ const text = {
   lineHeight: '1.5',
   margin: '0 0 20px',
 }
-const textSmall = {
-  fontSize: '13px',
-  color: '#6b7280',
-  lineHeight: '1.5',
-  margin: '0 0 16px',
-}
-const codeContainer = {
-  background: '#f5f3ee',
-  borderRadius: '8px',
-  padding: '16px',
-  textAlign: 'center' as const,
-  margin: '0 0 20px',
-}
-const codeStyle = {
-  fontFamily: 'Courier, monospace',
-  fontSize: '32px',
-  fontWeight: 'bold' as const,
-  letterSpacing: '6px',
-  color: '#1B2A4A',
-  margin: '0',
-}
-const divider = {
-  borderColor: '#e5e7eb',
-  margin: '20px 0',
-}
 const button = {
   backgroundColor: '#1B2A4A',
   color: '#f7f5f0',
