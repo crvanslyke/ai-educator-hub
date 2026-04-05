@@ -36,7 +36,7 @@ const EMAIL_TEMPLATES: Record<string, React.ComponentType<any>> = {
 }
 
 // Configuration
-const SITE_NAME = "AI Educator Hub"
+const SITE_NAME = "AI Goes to College"
 const SENDER_DOMAIN = "notify.aigoestocollege.com"
 const ROOT_DOMAIN = "aigoestocollege.com"
 const FROM_DOMAIN = "notify.aigoestocollege.com" // Domain shown in From address (may be root or sender subdomain)
@@ -58,6 +58,7 @@ const SAMPLE_DATA: Record<string, object> = {
   magiclink: {
     siteName: SITE_NAME,
     confirmationUrl: SAMPLE_PROJECT_URL,
+    token: '123456',
   },
   recovery: {
     siteName: SITE_NAME,
