@@ -28,32 +28,15 @@ export const MagicLinkEmail = ({
 }: MagicLinkEmailProps) => (
   <Html lang="en" dir="ltr">
     <Head />
-    <Preview>Your sign-in code for {siteName}</Preview>
+    <Preview>Your sign-in link for {siteName}</Preview>
     <Body style={main}>
       <Container style={container}>
         <Heading style={h1}>Sign in to {siteName}</Heading>
 
-        {token && (
-          <>
-            <Text style={text}>
-              Enter this 6-digit code on the sign-in page:
-            </Text>
-            <Section style={codeContainer}>
-              <Text style={codeStyle}>{token}</Text>
-            </Section>
-            <Hr style={divider} />
-            <Text style={textSmall}>
-              Or click the button below to sign in directly:
-            </Text>
-          </>
-        )}
-
-        {!token && (
-          <Text style={text}>
-            Click the button below to sign in to {siteName}. This link will
-            expire shortly.
-          </Text>
-        )}
+        <Text style={text}>
+          Click the button below to sign in to {siteName}. This link will
+          expire shortly.
+        </Text>
 
         <Button style={button} href={confirmationUrl}>
           Sign In to the Learning Lab
