@@ -40,21 +40,27 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   };
 
   useEffect(() => {
+    // Set up listener FIRST
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
       async (_event, session) => {
         setSession(session);
         setUser(session?.user ?? null);
         if (session?.user) {
-          await fetchRole(session.user.id);
-          await checkProfile(session.user.id);
+          // Use setTimeout to avoid Supabase deadlock on token refresh
+          setTimeout(async () => {
+            await fetchRole(session.user.id);
+            await checkProfile(session.user.id);
+            setLoading(false);
+          }, 0);
         } else {
           setRole(null);
           setProfileComplete(false);
+          setLoading(false);
         }
-        setLoading(false);
       }
     );
 
+    // Then check existing session
     supabase.auth.getSession().then(async ({ data: { session } }) => {
       setSession(session);
       setUser(session?.user ?? null);
