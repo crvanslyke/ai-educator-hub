@@ -1,58 +1,63 @@
 
-# AI Goes to College: Learning Lab
+Goal: unstick access by bootstrapping the first moderator correctly. This is likely not a “published vs preview” issue.
 
-## Overview
-A gated-community web app where verified higher-education professionals share and discover AI-powered learning activities and assessments. Navy/white/gold academic theme, minimal professional aesthetic.
+Diagnosis:
+- The app already has a backend-driven manual verification flow:
+  - users sign in
+  - complete onboarding
+  - get `pending_approval`
+  - moderators approve them in `/admin`
+- The real blocker is the first-moderator bootstrap:
+  - `profiles` contains identity data, but moderator access depends on a row in `user_roles`
+  - current security rules only allow moderators to manage roles, so the first moderator must be seeded directly in the backend
+- Your screenshot suggests `crvanslyke@gmail.com` exists in `profiles`, which is good, but that alone does not grant admin access
+- There is also a reliability issue: `get_user_role()` uses `LIMIT 1` with no ordering, so if a user has both `pending_approval` and `moderator`, the app may read the wrong role
 
-## Pages & Features
+Plan:
+1. Seed the initial moderator in the backend
+   - Look up the user by the `profiles.email = 'crvanslyke@gmail.com'`
+   - Remove any existing `pending_approval` or `rejected` role rows for that same `user_id`
+   - Insert a single `moderator` role row for that user
+   - Keep this as a backend data operation, not a client-side shortcut
 
-### 1. Public Landing Page
-- Clean hero with headline, value proposition, and "Request Access" CTA
-- Brief sections: What is it, Who it's for, How it works
-- Footer with `craig@AIGoesToCollege.com` support link
-- Navy/white/gold color scheme, professional typography
+2. Harden role resolution
+   - Update the role lookup logic so it is deterministic
+   - Preferred fix: make the backend role function prioritize roles in this order:
+     `moderator` → `verified_educator` → `pending_approval` → `rejected`
+   - This prevents future confusion if multiple rows ever exist
 
-### 2. Authentication (Passwordless)
-- Magic link / OTP email-based auth only (no passwords)
-- New signups fill out onboarding form: Name, Email, Institution, Role (dropdown), Profile URL
-- Conditional field: if "Graduate Student/TA" selected → required text area for teaching responsibilities
-- New users default to `pending_approval` role
+3. Tighten onboarding edge cases
+   - Make onboarding resilient if a returning user already has a profile or role row
+   - Prevent duplicate inserts from causing a user to get stuck between onboarding and pending
 
-### 3. Waiting Room (Pending Users)
-- Static screen shown to `pending_approval` users after login
-- Message: account under review, contact email for questions
-- No access to the database
+4. Keep the current verification workflow
+   - No new admin system is needed from scratch
+   - Once `crvanslyke@gmail.com` is seeded as moderator, the existing `/admin` dashboard can handle manual approvals for everyone else
 
-### 4. Main Browse & Search View (Verified Users)
-- Top filter bar: Subject Area, AI Tool, Difficulty, Category
-- Global search bar querying across all published activity fields
-- List view with summary rows (Title, Author, AI Tool, Subject, Difficulty tags)
-- Click to open full Activity Detail page
+5. Verify the full access path
+   - Sign in as `crvanslyke@gmail.com`
+   - Confirm the app resolves the role as `moderator`
+   - Confirm the navbar shows “Moderator Dashboard”
+   - Confirm `/admin` loads the user queue and activity queue
+   - Confirm a pending user can be approved from the dashboard
 
-### 5. Activity Detail Page
-- Clean layout displaying all submitted fields
-- File download links for attachments
-- Shareable URL (auth-gated)
+Technical details:
+- Current backend pieces already in place:
+  - `profiles`
+  - `user_roles`
+  - role-check helpers
+  - moderator-only admin page
+- Missing bootstrap piece:
+  - first moderator assignment for `crvanslyke@gmail.com`
+- Important constraint:
+  - do not hardcode moderator status in frontend code or local storage
+  - admin access must remain database-backed
+- Preview vs published:
+  - publishing is not required for role-based access to work
+  - the in-app email code flow can work in preview; the blocker is role assignment, not deployment status
 
-### 6. Activity Submission Form
-- All specified fields: Title, Author, Subject Area, Course, Grade Level, Difficulty, Category (multi-select), Description, Learning Objectives, AI Tools (multi-select tags), Detailed Instructions (rich text), Materials, Assessment Methods, File Uploads
-- Auto-associates with submitter's profile
-- Submits as "Pending" status for moderator review
-
-### 7. Moderator Dashboard (Admin Route)
-- **User Management Queue**: List of pending users with Name, Email, Institution, Role tag, grad student justification. Approve/Deny buttons
-- **Activity Submission Queue**: List of pending activities. Click to view/edit all fields, manage tags. Publish/Reject buttons
-- Approval triggers welcome email
-
-## Database Schema
-- `profiles` table (linked to auth.users): name, email, institution, role_dropdown, profile_url, grad_student_justification
-- `user_roles` table: user_id, role (pending_approval, verified_educator, moderator, rejected)
-- `activities` table: all form fields, status (pending/published/rejected), submitter_id, timestamps
-- `activity_files` storage bucket for uploads
-- RLS policies gating all data access to verified roles
-
-## Design
-- **Colors**: Navy primary (#1B2A4A), white background, gold accents (#C9A227), light gray surfaces
-- **Typography**: Clean sans-serif (Inter)
-- **Style**: Minimal, professional, academic aesthetic
-- Global footer on every page with support email link
+Expected result after implementation:
+- `crvanslyke@gmail.com` becomes the initial moderator
+- that account can access `/admin`
+- all future educator verification can happen through the existing moderator dashboard
+- no insecure client-side admin bypass is introduced
