@@ -44,15 +44,12 @@ export const EmailChangeEmail = ({
           </Link>
           .
         </Text>
-        <Text style={text}>
-          Click the button below to confirm this change:
-        </Text>
         <Button style={button} href={confirmationUrl}>
           Confirm Email Change
         </Button>
         <Text style={footer}>
           If you didn't request this change, please secure your account
-          immediately.
+          immediately. Contact craig@AIGoesToCollege.com
         </Text>
       </Container>
     </Body>
@@ -61,12 +58,12 @@ export const EmailChangeEmail = ({
 
 export default EmailChangeEmail
 
-const main = { backgroundColor: '#ffffff', fontFamily: 'Arial, sans-serif' }
+const main = { backgroundColor: '#ffffff', fontFamily: 'Inter, Arial, sans-serif' }
 const container = { padding: '20px 25px' }
 const h1 = {
   fontSize: '22px',
   fontWeight: 'bold' as const,
-  color: '#000000',
+  color: '#1B2A4A',
   margin: '0 0 20px',
 }
 const text = {
@@ -75,10 +72,10 @@ const text = {
   lineHeight: '1.5',
   margin: '0 0 25px',
 }
-const link = { color: 'inherit', textDecoration: 'underline' }
+const link = { color: '#C9A227', textDecoration: 'underline' }
 const button = {
-  backgroundColor: '#000000',
-  color: '#ffffff',
+  backgroundColor: '#1B2A4A',
+  color: '#f7f5f0',
   fontSize: '14px',
   borderRadius: '8px',
   padding: '12px 20px',

@@ -37,7 +37,7 @@ export const RecoveryEmail = ({
         </Button>
         <Text style={footer}>
           If you didn't request a password reset, you can safely ignore this
-          email. Your password will not be changed.
+          email. Need help? Contact craig@AIGoesToCollege.com
         </Text>
       </Container>
     </Body>
@@ -46,12 +46,12 @@ export const RecoveryEmail = ({
 
 export default RecoveryEmail
 
-const main = { backgroundColor: '#ffffff', fontFamily: 'Arial, sans-serif' }
+const main = { backgroundColor: '#ffffff', fontFamily: 'Inter, Arial, sans-serif' }
 const container = { padding: '20px 25px' }
 const h1 = {
   fontSize: '22px',
   fontWeight: 'bold' as const,
-  color: '#000000',
+  color: '#1B2A4A',
   margin: '0 0 20px',
 }
 const text = {
@@ -61,8 +61,8 @@ const text = {
   margin: '0 0 25px',
 }
 const button = {
-  backgroundColor: '#000000',
-  color: '#ffffff',
+  backgroundColor: '#1B2A4A',
+  color: '#f7f5f0',
   fontSize: '14px',
   borderRadius: '8px',
   padding: '12px 20px',
