@@ -49,16 +49,19 @@ const Onboarding = () => {
 
     setLoading(true);
 
-    // Insert profile
-    const { error: profileError } = await supabase.from("profiles").insert({
-      user_id: user.id,
-      full_name: form.full_name.trim(),
-      email: user.email!,
-      institution: form.institution.trim(),
-      academic_role: form.academic_role,
-      profile_url: form.profile_url.trim() || null,
-      grad_student_justification: isGradStudent ? form.grad_student_justification.trim() : null,
-    });
+    // Upsert profile (handles returning users gracefully)
+    const { error: profileError } = await supabase.from("profiles").upsert(
+      {
+        user_id: user.id,
+        full_name: form.full_name.trim(),
+        email: user.email!,
+        institution: form.institution.trim(),
+        academic_role: form.academic_role,
+        profile_url: form.profile_url.trim() || null,
+        grad_student_justification: isGradStudent ? form.grad_student_justification.trim() : null,
+      },
+      { onConflict: "user_id" }
+    );
 
     if (profileError) {
       toast.error("Failed to save profile. Please try again.");
@@ -66,16 +69,24 @@ const Onboarding = () => {
       return;
     }
 
-    // Insert pending role
-    const { error: roleError } = await supabase.from("user_roles").insert({
-      user_id: user.id,
-      role: "pending_approval" as any,
-    });
+    // Only insert pending role if no role exists yet
+    const { data: existingRole } = await supabase
+      .from("user_roles")
+      .select("id")
+      .eq("user_id", user.id)
+      .maybeSingle();
 
-    if (roleError) {
-      toast.error("Failed to set role. Please contact craig@AIGoesToCollege.com");
-      setLoading(false);
-      return;
+    if (!existingRole) {
+      const { error: roleError } = await supabase.from("user_roles").insert({
+        user_id: user.id,
+        role: "pending_approval" as any,
+      });
+
+      if (roleError) {
+        toast.error("Failed to set role. Please contact craig@AIGoesToCollege.com");
+        setLoading(false);
+        return;
+      }
     }
 
     toast.success("Profile created! Your account is now under review.");
