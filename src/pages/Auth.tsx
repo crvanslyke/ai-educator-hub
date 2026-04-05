@@ -4,17 +4,16 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { BookOpen } from "lucide-react";
+import { BookOpen, MailCheck } from "lucide-react";
 import { toast } from "sonner";
 import Footer from "@/components/Footer";
 
 const Auth = () => {
   const [email, setEmail] = useState("");
-  const [code, setCode] = useState("");
   const [loading, setLoading] = useState(false);
   const [sent, setSent] = useState(false);
 
-  const handleSendCode = async (e: React.FormEvent) => {
+  const handleSendLink = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!email.trim()) return;
 
@@ -31,27 +30,7 @@ const Auth = () => {
       toast.error("Something went wrong. Please try again or contact craig@AIGoesToCollege.com");
     } else {
       setSent(true);
-      toast.success("Check your email for your sign-in code.");
-    }
-
-    setLoading(false);
-  };
-
-  const handleVerifyCode = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!email.trim() || !code.trim()) return;
-
-    setLoading(true);
-    const { error } = await supabase.auth.verifyOtp({
-      email: email.trim().toLowerCase(),
-      token: code.trim(),
-      type: "email",
-    });
-
-    if (error) {
-      toast.error("Invalid or expired code. Please request a new one or contact craig@AIGoesToCollege.com");
-    } else {
-      toast.success("Signed in successfully.");
+      toast.success("Check your email for your sign-in link.");
     }
 
     setLoading(false);
@@ -73,12 +52,14 @@ const Auth = () => {
           <CardHeader className="text-center">
             <CardTitle className="text-2xl">Welcome to the Learning Lab</CardTitle>
             <CardDescription>
-              Request access with your email, then enter the sign-in code from your inbox.
+              {sent
+                ? "We've sent a sign-in link to your email."
+                : "Enter your email to receive a sign-in link."}
             </CardDescription>
           </CardHeader>
           <CardContent>
             {!sent ? (
-              <form onSubmit={handleSendCode} className="space-y-4">
+              <form onSubmit={handleSendLink} className="space-y-4">
                 <div className="space-y-2">
                   <Label htmlFor="email">Email Address</Label>
                   <Input
@@ -91,64 +72,39 @@ const Auth = () => {
                   />
                 </div>
                 <Button type="submit" className="w-full" disabled={loading}>
-                  {loading ? "Sending..." : "Email Me a Sign-In Code"}
+                  {loading ? "Sending..." : "Email Me a Sign-In Link"}
                 </Button>
                 <p className="text-xs text-center text-muted-foreground">
-                  New here? We’ll create your account automatically after verification, then route you to the educator profile form.
+                  New here? We'll create your account automatically, then route you to the educator profile form.
                 </p>
               </form>
             ) : (
-              <form onSubmit={handleVerifyCode} className="space-y-4">
-                <div className="space-y-2">
-                  <Label htmlFor="email-confirm">Email Address</Label>
-                  <Input
-                    id="email-confirm"
-                    type="email"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    required
-                  />
+              <div className="space-y-4 text-center">
+                <div className="flex justify-center">
+                  <MailCheck className="h-12 w-12 text-primary" />
                 </div>
-
-                <div className="space-y-2">
-                  <Label htmlFor="code">6-digit Sign-In Code</Label>
-                  <Input
-                    id="code"
-                    inputMode="numeric"
-                    pattern="[0-9]{6}"
-                    maxLength={6}
-                    placeholder="123456"
-                    value={code}
-                    onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
-                    required
-                  />
-                </div>
-
-                <Button type="submit" className="w-full" disabled={loading || code.length !== 6}>
-                  {loading ? "Verifying..." : "Verify Code"}
-                </Button>
-
+                <p className="text-sm text-muted-foreground">
+                  We sent a sign-in link to <strong className="text-foreground">{email}</strong>. Click the link in your email to sign in.
+                </p>
                 <Button
                   type="button"
                   variant="ghost"
                   className="w-full"
-                  disabled={loading}
                   onClick={() => {
                     setSent(false);
-                    setCode("");
+                    setEmail("");
                   }}
                 >
-                  Use a different email / request a new code
+                  Use a different email / request a new link
                 </Button>
-
-                <p className="text-xs text-center text-muted-foreground">
-                  If the email client opens a separate browser window, ignore the link and use the code here in the preview instead. Need help?{" "}
+                <p className="text-xs text-muted-foreground">
+                  Didn't get it? Check your spam folder. Need help?{" "}
                   <a href="mailto:craig@AIGoesToCollege.com" className="text-primary hover:underline">
                     Contact support
                   </a>
                   .
                 </p>
-              </form>
+              </div>
             )}
           </CardContent>
         </Card>
