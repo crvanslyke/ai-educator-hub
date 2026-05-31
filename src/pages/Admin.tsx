@@ -180,7 +180,7 @@ const Admin = () => {
                         )}
                         {u.profile?.profile_url && (
                           <a href={u.profile.profile_url} target="_blank" rel="noopener" className="text-xs text-primary hover:underline">
-                            Profile Link
+                            Institutional Profile Page
                           </a>
                         )}
                       </div>

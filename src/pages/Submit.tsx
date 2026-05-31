@@ -16,8 +16,12 @@ import { X } from "lucide-react";
 import { toast } from "sonner";
 
 const SUBJECT_AREAS = [
-  "Computer Science", "Business", "Engineering", "Humanities", "Sciences",
-  "Social Sciences", "Education", "Health Sciences", "Arts", "Law", "Other",
+  "Accounting", "Art / Design", "Business-General", "Computer Science",
+  "Criminal Justice", "Economics", "Education", "Engineering", "Finance",
+  "Health Sciences", "Humanities", "Information Systems", "Languages",
+  "Management", "Marketing", "Mathematics", "Nursing", "Operations / Supply Chain",
+  "Political Science", "Psychology", "Sciences", "Social Sciences", "Sociology",
+  "Writing / Communication", "Other",
 ];
 
 const GRADE_LEVELS = [

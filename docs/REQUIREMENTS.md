@@ -1,4 +1,4 @@
-# Requirements — AI Goes to College: Learning Lab
+# Requirements — AI Learning Activity Repository
 
 ## Product Vision
 
@@ -12,9 +12,9 @@ A curated, peer-reviewed repository where verified higher-education professional
 
 | ID | Requirement | Priority |
 |----|------------|----------|
-| FR-1.1 | Users sign in via passwordless magic link (email OTP) | Must |
-| FR-1.2 | New accounts are created automatically on first sign-in | Must |
-| FR-1.3 | After first sign-in, users are redirected to onboarding to complete their profile | Must |
+| FR-1.1 | Users sign in with email and password without requiring email delivery | Must |
+| FR-1.2 | New users request access with one low-friction form collecting name, email, institutional website, password, and password confirmation | Must |
+| FR-1.3 | After requesting access, users are sent to the pending approval page | Must |
 | FR-1.4 | Returning users with complete profiles are redirected to `/browse` or `/pending` based on role | Must |
 | FR-1.5 | Sign-out is available from the navigation bar | Must |
 
@@ -22,9 +22,9 @@ A curated, peer-reviewed repository where verified higher-education professional
 
 | ID | Requirement | Priority |
 |----|------------|----------|
-| FR-2.1 | Users must provide: full name, institution, academic role | Must |
-| FR-2.2 | Optional: faculty profile or LinkedIn URL | Should |
-| FR-2.3 | Graduate students must provide a justification of teaching responsibilities | Must |
+| FR-2.1 | Users must provide only the minimum data needed for access review: name, email address, and institutional website | Must |
+| FR-2.2 | Users must provide an institutional faculty, staff, directory, or department profile URL for educator verification | Must |
+| FR-2.3 | The system should avoid collecting academic role or other extra personal data during initial access request | Must |
 | FR-2.4 | On submission, user is assigned `pending_approval` role and shown the pending page | Must |
 | FR-2.5 | Supported roles: Faculty, Adjunct/Lecturer, Instructional Designer, Administrator, Graduate Student/TA, Other | Must |
 
@@ -70,9 +70,8 @@ A curated, peer-reviewed repository where verified higher-education professional
 
 | ID | Requirement | Priority |
 |----|------------|----------|
-| FR-7.1 | Custom branded email templates for all auth email types | Must |
-| FR-7.2 | Emails sent from `notify.aigoestocollege.com` domain | Must |
-| FR-7.3 | Durable delivery via pgmq queue with retries and dead-letter routing | Must |
+| FR-7.1 | Core login and approval workflows must not depend on outbound email | Must |
+| FR-7.2 | Password reset and optional notification emails may be added later with a dedicated email provider | Should |
 
 ---
 
@@ -91,7 +90,7 @@ A curated, peer-reviewed repository where verified higher-education professional
 
 ## Subject Areas
 
-Computer Science, Business, Engineering, Humanities, Sciences, Social Sciences, Education, Health Sciences, Arts, Law, Other
+Accounting, Art / Design, Business-General, Computer Science, Criminal Justice, Economics, Education, Engineering, Finance, Health Sciences, Humanities, Information Systems, Languages, Management, Marketing, Mathematics, Nursing, Operations / Supply Chain, Political Science, Psychology, Sciences, Social Sciences, Sociology, Writing / Communication, Other
 
 ## AI Tools
 

@@ -1,36 +1,132 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { BookOpen, MailCheck } from "lucide-react";
+import { BookOpen } from "lucide-react";
 import { toast } from "sonner";
 import Footer from "@/components/Footer";
 
 const Auth = () => {
+  const [searchParams] = useSearchParams();
+  const [mode, setMode] = useState<"sign-in" | "create-account">("sign-in");
+  const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
+  const [institutionalUrl, setInstitutionalUrl] = useState("");
+  const [password, setPassword] = useState("");
+  const [passwordConfirmation, setPasswordConfirmation] = useState("");
   const [loading, setLoading] = useState(false);
-  const [sent, setSent] = useState(false);
 
-  const handleSendLink = async (e: React.FormEvent) => {
+  useEffect(() => {
+    if (searchParams.get("mode") === "request") {
+      setMode("create-account");
+    }
+  }, [searchParams]);
+
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!email.trim()) return;
+    if (!email.trim() || !password) return;
+    if (mode === "create-account") {
+      if (!fullName.trim() || !institutionalUrl.trim() || !passwordConfirmation) {
+        toast.error("Please fill in all required fields.");
+        return;
+      }
+      if (password !== passwordConfirmation) {
+        toast.error("Password and confirmation must match.");
+        return;
+      }
+    }
 
     setLoading(true);
-    const { error } = await supabase.auth.signInWithOtp({
-      email: email.trim().toLowerCase(),
-      options: {
-        shouldCreateUser: true,
-        emailRedirectTo: window.location.origin,
-      },
-    });
+    const normalizedEmail = email.trim().toLowerCase();
+    let institution = "";
+
+    if (mode === "create-account") {
+      try {
+        institution = new URL(institutionalUrl.trim()).hostname.replace(/^www\./, "");
+      } catch {
+        toast.error("Please enter a valid institutional website URL.");
+        setLoading(false);
+        return;
+      }
+    }
+
+    const { data, error } = mode === "sign-in"
+      ? await supabase.auth.signInWithPassword({
+        email: normalizedEmail,
+        password,
+      })
+      : await supabase.auth.signUp({
+        email: normalizedEmail,
+        password,
+        options: {
+          data: {
+            full_name: fullName.trim(),
+            institutional_url: institutionalUrl.trim(),
+          },
+        },
+      });
 
     if (error) {
-      toast.error("Something went wrong. Please try again or contact craig@AIGoesToCollege.com");
+      toast.error(error.message || "Something went wrong. Please try again or contact craig@AIGoesToCollege.com");
+    } else if (mode === "create-account") {
+      const userId = data.user?.id;
+      if (!userId) {
+        toast.error("Account created, but setup could not finish. Please sign in and contact support if this continues.");
+        setLoading(false);
+        return;
+      }
+      if (!data.session) {
+        toast.error("Account created, but Supabase email confirmation is still enabled. Turn it off so access requests can be submitted without email.");
+        setLoading(false);
+        return;
+      }
+
+      const { error: profileError } = await supabase.from("profiles").upsert(
+        {
+          user_id: userId,
+          full_name: fullName.trim(),
+          email: normalizedEmail,
+          institution,
+          academic_role: "Educator",
+          profile_url: institutionalUrl.trim(),
+          grad_student_justification: null,
+        },
+        { onConflict: "user_id" },
+      );
+
+      if (profileError) {
+        toast.error("Account created, but we could not save your access request. Please contact support.");
+        setLoading(false);
+        return;
+      }
+
+      const { data: existingRole } = await supabase
+        .from("user_roles")
+        .select("id")
+        .eq("user_id", userId)
+        .maybeSingle();
+
+      if (!existingRole) {
+        const { error: roleError } = await supabase.from("user_roles").insert({
+          user_id: userId,
+          role: "pending_approval",
+        });
+
+        if (roleError) {
+          toast.error("Account created, but we could not submit it for review. Please contact support.");
+          setLoading(false);
+          return;
+        }
+      }
+
+      toast.success("Access request submitted. Your account is now under review.");
+      window.location.href = "/pending";
     } else {
-      setSent(true);
-      toast.success("Check your email for your sign-in link.");
+      toast.success("Signed in.");
+      window.location.href = "/";
     }
 
     setLoading(false);
@@ -42,7 +138,7 @@ const Auth = () => {
         <div className="container mx-auto flex h-16 items-center px-4">
           <a href="/" className="flex items-center gap-2 font-semibold text-primary">
             <BookOpen className="h-6 w-6" />
-            <span>AI Goes to College</span>
+            <span>AI Learning Activity Repository</span>
           </a>
         </div>
       </nav>
@@ -50,62 +146,114 @@ const Auth = () => {
       <div className="flex-1 flex items-center justify-center px-4 py-16">
         <Card className="w-full max-w-md">
           <CardHeader className="text-center">
-            <CardTitle className="text-2xl">Welcome to the Learning Lab</CardTitle>
+            <CardTitle className="text-2xl">Welcome to the AI Learning Activity Repository</CardTitle>
             <CardDescription>
-              {sent
-                ? "We've sent a sign-in link to your email."
-                : "Enter your email to receive a sign-in link."}
+              {mode === "sign-in"
+                ? "Sign in with your email and password."
+                : "Request access with only the information needed for educator verification."}
             </CardDescription>
           </CardHeader>
           <CardContent>
-            {!sent ? (
-              <form onSubmit={handleSendLink} className="space-y-4">
+            <form onSubmit={handleSubmit} className="space-y-4">
+              {mode === "create-account" && (
                 <div className="space-y-2">
-                  <Label htmlFor="email">Email Address</Label>
+                  <Label htmlFor="full_name">Name</Label>
                   <Input
-                    id="email"
-                    type="email"
-                    placeholder="you@university.edu"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
+                    id="full_name"
+                    type="text"
+                    autoComplete="name"
+                    value={fullName}
+                    onChange={(e) => setFullName(e.target.value)}
                     required
                   />
                 </div>
-                <Button type="submit" className="w-full" disabled={loading}>
-                  {loading ? "Sending..." : "Email Me a Sign-In Link"}
-                </Button>
-                <p className="text-xs text-center text-muted-foreground">
-                  New here? We'll create your account automatically, then route you to the educator profile form.
-                </p>
-              </form>
-            ) : (
-              <div className="space-y-4 text-center">
-                <div className="flex justify-center">
-                  <MailCheck className="h-12 w-12 text-primary" />
-                </div>
-                <p className="text-sm text-muted-foreground">
-                  We sent a sign-in link to <strong className="text-foreground">{email}</strong>. Click the link in your email to sign in.
-                </p>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  className="w-full"
-                  onClick={() => {
-                    setSent(false);
-                    setEmail("");
-                  }}
-                >
-                  Use a different email / request a new link
-                </Button>
-                <p className="text-xs text-muted-foreground">
-                  Didn't get it? Check your spam folder. Need help?{" "}
-                  <a href="mailto:craig@AIGoesToCollege.com" className="text-primary hover:underline">
-                    Contact support
-                  </a>
-                  .
-                </p>
+              )}
+              <div className="space-y-2">
+                <Label htmlFor="email">Email Address</Label>
+                <Input
+                  id="email"
+                  type="email"
+                  placeholder="you@university.edu"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  required
+                />
               </div>
-            )}
+              {mode === "create-account" && (
+                <div className="space-y-2">
+                  <Label htmlFor="institutional_url">Institutional Website</Label>
+                  <Input
+                    id="institutional_url"
+                    type="url"
+                    placeholder="https://your-university.edu/faculty/your-name"
+                    value={institutionalUrl}
+                    onChange={(e) => setInstitutionalUrl(e.target.value)}
+                    required
+                  />
+                </div>
+              )}
+              <div className="space-y-2">
+                <Label htmlFor="password">Password</Label>
+                <Input
+                  id="password"
+                  type="password"
+                  autoComplete={mode === "sign-in" ? "current-password" : "new-password"}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  required
+                  minLength={8}
+                />
+              </div>
+              {mode === "create-account" && (
+                <div className="space-y-2">
+                  <Label htmlFor="password_confirmation">Confirm Password</Label>
+                  <Input
+                    id="password_confirmation"
+                    type="password"
+                    autoComplete="new-password"
+                    value={passwordConfirmation}
+                    onChange={(e) => setPasswordConfirmation(e.target.value)}
+                    required
+                    minLength={8}
+                  />
+                </div>
+              )}
+              <Button type="submit" className="w-full" disabled={loading}>
+                {loading
+                  ? "Please wait..."
+                  : mode === "sign-in"
+                    ? "Sign In"
+                    : "Request Access"}
+              </Button>
+              <div className="text-center text-sm text-muted-foreground">
+                {mode === "sign-in" ? (
+                  <>
+                    New here?{" "}
+                    <button
+                      type="button"
+                      className="text-primary hover:underline"
+                      onClick={() => setMode("create-account")}
+                    >
+                      Request access
+                    </button>
+                  </>
+                ) : (
+                  <>
+                    Already have an account?{" "}
+                    <button
+                      type="button"
+                      className="text-primary hover:underline"
+                      onClick={() => setMode("sign-in")}
+                    >
+                      Sign in
+                    </button>
+                  </>
+                )}
+              </div>
+              <p className="text-xs text-center text-muted-foreground">
+                New access requests are reviewed before users can browse or submit activities.
+              </p>
+            </form>
           </CardContent>
         </Card>
       </div>
