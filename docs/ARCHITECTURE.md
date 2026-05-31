@@ -1,4 +1,4 @@
-# Architecture — AI Goes to College: Learning Lab
+# Architecture — AI Learning Activity Repository
 
 ## System Overview
 
@@ -85,6 +85,7 @@ auth.users (managed by Supabase)
     ├──< profiles (1:1 via user_id)
     │       full_name, email, institution, academic_role,
     │       grad_student_justification, profile_url
+    │       (institutional profile URL used for verification)
     │
     ├──< user_roles (1:1 via user_id)
     │       role: pending_approval | verified_educator | moderator | rejected

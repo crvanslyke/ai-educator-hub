@@ -16,10 +16,11 @@ const Pending = () => {
             <div className="mx-auto w-16 h-16 rounded-full bg-accent/20 flex items-center justify-center">
               <Clock className="h-8 w-8 text-accent" />
             </div>
-            <h1 className="text-2xl font-bold">Welcome to the Learning Lab</h1>
+            <h1 className="text-2xl font-bold">Welcome to the AI Learning Activity Repository</h1>
             <p className="text-muted-foreground leading-relaxed">
               Your account is currently under review by our moderation team to verify
-              your educator status. We will email you once you are approved.
+              your educator status. Once approved, you can sign in with the email
+              address and password you used for your request.
             </p>
             <p className="text-sm text-muted-foreground">
               If you have questions or need expedited access, please contact{" "}

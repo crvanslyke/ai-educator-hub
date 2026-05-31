@@ -25,7 +25,7 @@ const Navbar = ({ user, role }: NavbarProps) => {
       <div className="container mx-auto flex h-16 items-center justify-between px-4">
         <Link to="/" className="flex items-center gap-2 font-semibold text-primary">
           <BookOpen className="h-6 w-6" />
-          <span className="hidden sm:inline">AI Goes to College</span>
+          <span className="hidden sm:inline">AI Learning Activity Repository</span>
         </Link>
 
         {user && (
@@ -76,7 +76,7 @@ const Navbar = ({ user, role }: NavbarProps) => {
         )}
 
         {!user && (
-          <Link to="/auth">
+          <Link to="/auth?mode=request">
             <Button size="sm">Request Access / Log In</Button>
           </Link>
         )}

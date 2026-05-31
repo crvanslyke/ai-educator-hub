@@ -48,9 +48,12 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         if (session?.user) {
           // Use setTimeout to avoid Supabase deadlock on token refresh
           setTimeout(async () => {
-            await fetchRole(session.user.id);
-            await checkProfile(session.user.id);
-            setLoading(false);
+            try {
+              await fetchRole(session.user.id);
+              await checkProfile(session.user.id);
+            } finally {
+              setLoading(false);
+            }
           }, 0);
         } else {
           setRole(null);
@@ -65,8 +68,13 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       setSession(session);
       setUser(session?.user ?? null);
       if (session?.user) {
-        await fetchRole(session.user.id);
-        await checkProfile(session.user.id);
+        try {
+          await fetchRole(session.user.id);
+          await checkProfile(session.user.id);
+        } finally {
+          setLoading(false);
+        }
+        return;
       }
       setLoading(false);
     });

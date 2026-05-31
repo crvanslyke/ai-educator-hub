@@ -11,9 +11,9 @@ const Index = () => {
         <div className="container mx-auto flex h-16 items-center justify-between px-4">
           <div className="flex items-center gap-2 font-semibold text-primary">
             <BookOpen className="h-6 w-6" />
-            <span>AI Goes to College</span>
+            <span>AI Learning Activity Repository</span>
           </div>
-          <Link to="/auth">
+          <Link to="/auth?mode=request">
             <Button>Request Access / Log In</Button>
           </Link>
         </div>
@@ -23,12 +23,12 @@ const Index = () => {
       <section className="flex-1 flex items-center justify-center bg-primary text-primary-foreground py-24 px-4">
         <div className="container mx-auto max-w-3xl text-center space-y-6">
           <h1 className="text-4xl md:text-5xl font-bold tracking-tight leading-tight">
-            AI Goes to College: Learning Lab
+            AI Learning Activity Repository
           </h1>
           <p className="text-lg md:text-xl opacity-90 max-w-2xl mx-auto">
             A curated, peer-reviewed repository of learning activities and assessments that utilize Generative AI — by educators, for educators.
           </p>
-          <Link to="/auth">
+          <Link to="/auth?mode=request">
             <Button size="lg" variant="secondary" className="mt-4 text-base font-semibold">
               Request Access
             </Button>

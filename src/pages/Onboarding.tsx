@@ -38,7 +38,7 @@ const Onboarding = () => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!user) return;
-    if (!form.full_name || !form.institution || !form.academic_role) {
+    if (!form.full_name || !form.institution || !form.academic_role || !form.profile_url) {
       toast.error("Please fill in all required fields.");
       return;
     }
@@ -165,14 +165,18 @@ const Onboarding = () => {
               )}
 
               <div className="space-y-2">
-                <Label htmlFor="profile_url">Faculty Profile or LinkedIn URL (optional)</Label>
+                <Label htmlFor="profile_url">Institutional Profile Page URL *</Label>
                 <Input
                   id="profile_url"
                   type="url"
-                  placeholder="https://..."
+                  placeholder="https://your-university.edu/faculty/your-name"
                   value={form.profile_url}
                   onChange={(e) => setForm({ ...form, profile_url: e.target.value })}
+                  required
                 />
+                <p className="text-xs text-muted-foreground">
+                  Use your university faculty, staff, directory, or department page so moderators can verify your educator status.
+                </p>
               </div>
 
               <Button type="submit" className="w-full" disabled={loading}>

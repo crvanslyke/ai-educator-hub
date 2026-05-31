@@ -21,6 +21,7 @@ const ProtectedRoute = ({ children, allowedRoles }: { children: React.ReactNode;
 
   if (loading) return <div className="min-h-screen flex items-center justify-center text-muted-foreground">Loading...</div>;
   if (!user) return <Navigate to="/auth" replace />;
+  if (role === "moderator" && allowedRoles.includes("moderator")) return <>{children}</>;
   if (!profileComplete) return <Navigate to="/onboarding" replace />;
   if (!role || !allowedRoles.includes(role)) {
     if (role === "pending_approval") return <Navigate to="/pending" replace />;
@@ -31,6 +32,31 @@ const ProtectedRoute = ({ children, allowedRoles }: { children: React.ReactNode;
   return <>{children}</>;
 };
 
+const OnboardingRoute = () => {
+  const { user, role, loading, profileComplete } = useAuth();
+
+  if (loading) return <div className="min-h-screen flex items-center justify-center text-muted-foreground">Loading...</div>;
+  if (!user) return <Navigate to="/auth" replace />;
+  if (role === "moderator") return <Navigate to="/admin" replace />;
+  if (profileComplete && role === "pending_approval") return <Navigate to="/pending" replace />;
+  if (role === "verified_educator") return <Navigate to="/browse" replace />;
+
+  return <Onboarding />;
+};
+
+const PendingRoute = () => {
+  const { user, role, loading, profileComplete } = useAuth();
+
+  if (loading) return <div className="min-h-screen flex items-center justify-center text-muted-foreground">Loading...</div>;
+  if (!user) return <Navigate to="/auth" replace />;
+  if (role === "moderator") return <Navigate to="/admin" replace />;
+  if (!profileComplete) return <Navigate to="/onboarding" replace />;
+  if (role === "verified_educator") return <Navigate to="/browse" replace />;
+  if (role === "rejected") return <Navigate to="/" replace />;
+
+  return <Pending />;
+};
+
 const AuthGate = ({ children }: { children: React.ReactNode }) => {
   const { user, loading, profileComplete, role } = useAuth();
 
@@ -38,9 +64,10 @@ const AuthGate = ({ children }: { children: React.ReactNode }) => {
   if (!user) return <>{children}</>;
 
   // User is logged in — redirect based on state
+  if (role === "moderator") return <Navigate to="/admin" replace />;
   if (!profileComplete) return <Navigate to="/onboarding" replace />;
   if (role === "pending_approval") return <Navigate to="/pending" replace />;
-  if (role === "verified_educator" || role === "moderator") return <Navigate to="/browse" replace />;
+  if (role === "verified_educator") return <Navigate to="/browse" replace />;
 
   return <>{children}</>;
 };
@@ -48,9 +75,9 @@ const AuthGate = ({ children }: { children: React.ReactNode }) => {
 const AppRoutes = () => (
   <Routes>
     <Route path="/" element={<AuthGate><Index /></AuthGate>} />
-    <Route path="/auth" element={<AuthGate><Auth /></AuthGate>} />
-    <Route path="/onboarding" element={<Onboarding />} />
-    <Route path="/pending" element={<Pending />} />
+    <Route path="/auth" element={<Auth />} />
+    <Route path="/onboarding" element={<OnboardingRoute />} />
+    <Route path="/pending" element={<PendingRoute />} />
     <Route
       path="/browse"
       element={
