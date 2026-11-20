@@ -24,19 +24,19 @@ export const RecoveryEmail = ({
 }: RecoveryEmailProps) => (
   <Html lang="en" dir="ltr">
     <Head />
-    <Preview>Reset your password for {siteName}</Preview>
+    <Preview>Sign in to {siteName}</Preview>
     <Body style={main}>
       <Container style={container}>
-        <Heading style={h1}>Reset your password</Heading>
+        <Heading style={h1}>Sign in to {siteName}</Heading>
         <Text style={text}>
-          We received a request to reset your password for {siteName}. Click
-          the button below to choose a new password.
+          We received a sign-in request for {siteName}. Click the button below
+          to sign in — no password needed.
         </Text>
         <Button style={button} href={confirmationUrl}>
-          Reset Password
+          Sign In
         </Button>
         <Text style={footer}>
-          If you didn't request a password reset, you can safely ignore this
+          If you didn't request this, you can safely ignore this
           email. Need help? Contact craig@AIGoesToCollege.com
         </Text>
       </Container>

@@ -19,8 +19,8 @@ const Pending = () => {
             <h1 className="text-2xl font-bold">Welcome to the AI Learning Activity Repository</h1>
             <p className="text-muted-foreground leading-relaxed">
               Your account is currently under review by our moderation team to verify
-              your educator status. Once approved, you can sign in with the email
-              address and password you used for your request.
+              your educator status. Once approved, sign in with the email address
+              you used for your request — we'll email you a sign-in link, no password needed.
             </p>
             <p className="text-sm text-muted-foreground">
               If you have questions or need expedited access, please contact{" "}
