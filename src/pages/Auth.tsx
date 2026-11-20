@@ -5,131 +5,47 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { BookOpen } from "lucide-react";
+import { BookOpen, MailCheck } from "lucide-react";
 import { toast } from "sonner";
 import Footer from "@/components/Footer";
 
+const SUPPORT_EMAIL = "craig@AIGoesToCollege.com";
+
 const Auth = () => {
   const [searchParams] = useSearchParams();
-  const [mode, setMode] = useState<"sign-in" | "create-account">("sign-in");
-  const [fullName, setFullName] = useState("");
+  const [mode, setMode] = useState<"sign-in" | "request">("sign-in");
   const [email, setEmail] = useState("");
-  const [institutionalUrl, setInstitutionalUrl] = useState("");
-  const [password, setPassword] = useState("");
-  const [passwordConfirmation, setPasswordConfirmation] = useState("");
   const [loading, setLoading] = useState(false);
+  const [sentTo, setSentTo] = useState<string | null>(null);
 
   useEffect(() => {
     if (searchParams.get("mode") === "request") {
-      setMode("create-account");
+      setMode("request");
     }
   }, [searchParams]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!email.trim() || !password) return;
-    if (mode === "create-account") {
-      if (!fullName.trim() || !institutionalUrl.trim() || !passwordConfirmation) {
-        toast.error("Please fill in all required fields.");
-        return;
-      }
-      if (password !== passwordConfirmation) {
-        toast.error("Password and confirmation must match.");
-        return;
-      }
-    }
+    const normalizedEmail = email.trim().toLowerCase();
+    if (!normalizedEmail) return;
 
     setLoading(true);
-    const normalizedEmail = email.trim().toLowerCase();
-    let institution = "";
-
-    if (mode === "create-account") {
-      try {
-        institution = new URL(institutionalUrl.trim()).hostname.replace(/^www\./, "");
-      } catch {
-        toast.error("Please enter a valid institutional website URL.");
-        setLoading(false);
-        return;
-      }
-    }
-
-    const { data, error } = mode === "sign-in"
-      ? await supabase.auth.signInWithPassword({
-        email: normalizedEmail,
-        password,
-      })
-      : await supabase.auth.signUp({
-        email: normalizedEmail,
-        password,
-        options: {
-          data: {
-            full_name: fullName.trim(),
-            institutional_url: institutionalUrl.trim(),
-          },
-        },
-      });
+    const { error } = await supabase.auth.signInWithOtp({
+      email: normalizedEmail,
+      options: {
+        emailRedirectTo: window.location.origin,
+      },
+    });
+    setLoading(false);
 
     if (error) {
-      toast.error(error.message || "Something went wrong. Please try again or contact craig@AIGoesToCollege.com");
-    } else if (mode === "create-account") {
-      const userId = data.user?.id;
-      if (!userId) {
-        toast.error("Account created, but setup could not finish. Please sign in and contact support if this continues.");
-        setLoading(false);
-        return;
-      }
-      if (!data.session) {
-        toast.error("Account created, but Supabase email confirmation is still enabled. Turn it off so access requests can be submitted without email.");
-        setLoading(false);
-        return;
-      }
-
-      const { error: profileError } = await supabase.from("profiles").upsert(
-        {
-          user_id: userId,
-          full_name: fullName.trim(),
-          email: normalizedEmail,
-          institution,
-          academic_role: "Educator",
-          profile_url: institutionalUrl.trim(),
-          grad_student_justification: null,
-        },
-        { onConflict: "user_id" },
+      toast.error(
+        `We couldn't send your sign-in link. Please try again or contact ${SUPPORT_EMAIL}.`
       );
-
-      if (profileError) {
-        toast.error("Account created, but we could not save your access request. Please contact support.");
-        setLoading(false);
-        return;
-      }
-
-      const { data: existingRole } = await supabase
-        .from("user_roles")
-        .select("id")
-        .eq("user_id", userId)
-        .maybeSingle();
-
-      if (!existingRole) {
-        const { error: roleError } = await supabase.from("user_roles").insert({
-          user_id: userId,
-          role: "pending_approval",
-        });
-
-        if (roleError) {
-          toast.error("Account created, but we could not submit it for review. Please contact support.");
-          setLoading(false);
-          return;
-        }
-      }
-
-      toast.success("Access request submitted. Your account is now under review.");
-      window.location.href = "/pending";
-    } else {
-      toast.success("Signed in.");
-      window.location.href = "/";
+      return;
     }
 
-    setLoading(false);
+    setSentTo(normalizedEmail);
   };
 
   return (
@@ -145,116 +61,105 @@ const Auth = () => {
 
       <div className="flex-1 flex items-center justify-center px-4 py-16">
         <Card className="w-full max-w-md">
-          <CardHeader className="text-center">
-            <CardTitle className="text-2xl">Welcome to the AI Learning Activity Repository</CardTitle>
-            <CardDescription>
-              {mode === "sign-in"
-                ? "Sign in with your email and password."
-                : "Request access with only the information needed for educator verification."}
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <form onSubmit={handleSubmit} className="space-y-4">
-              {mode === "create-account" && (
-                <div className="space-y-2">
-                  <Label htmlFor="full_name">Name</Label>
-                  <Input
-                    id="full_name"
-                    type="text"
-                    autoComplete="name"
-                    value={fullName}
-                    onChange={(e) => setFullName(e.target.value)}
-                    required
-                  />
+          {sentTo ? (
+            <>
+              <CardHeader className="text-center">
+                <div className="mx-auto mb-2 flex h-12 w-12 items-center justify-center rounded-full bg-primary/10">
+                  <MailCheck className="h-6 w-6 text-primary" />
                 </div>
-              )}
-              <div className="space-y-2">
-                <Label htmlFor="email">Email Address</Label>
-                <Input
-                  id="email"
-                  type="email"
-                  placeholder="you@university.edu"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  required
-                />
-              </div>
-              {mode === "create-account" && (
-                <div className="space-y-2">
-                  <Label htmlFor="institutional_url">Institutional Website</Label>
-                  <Input
-                    id="institutional_url"
-                    type="url"
-                    placeholder="https://your-university.edu/faculty/your-name"
-                    value={institutionalUrl}
-                    onChange={(e) => setInstitutionalUrl(e.target.value)}
-                    required
-                  />
-                </div>
-              )}
-              <div className="space-y-2">
-                <Label htmlFor="password">Password</Label>
-                <Input
-                  id="password"
-                  type="password"
-                  autoComplete={mode === "sign-in" ? "current-password" : "new-password"}
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  required
-                  minLength={8}
-                />
-              </div>
-              {mode === "create-account" && (
-                <div className="space-y-2">
-                  <Label htmlFor="password_confirmation">Confirm Password</Label>
-                  <Input
-                    id="password_confirmation"
-                    type="password"
-                    autoComplete="new-password"
-                    value={passwordConfirmation}
-                    onChange={(e) => setPasswordConfirmation(e.target.value)}
-                    required
-                    minLength={8}
-                  />
-                </div>
-              )}
-              <Button type="submit" className="w-full" disabled={loading}>
-                {loading
-                  ? "Please wait..."
-                  : mode === "sign-in"
-                    ? "Sign In"
-                    : "Request Access"}
-              </Button>
-              <div className="text-center text-sm text-muted-foreground">
-                {mode === "sign-in" ? (
-                  <>
-                    New here?{" "}
-                    <button
-                      type="button"
-                      className="text-primary hover:underline"
-                      onClick={() => setMode("create-account")}
-                    >
-                      Request access
-                    </button>
-                  </>
-                ) : (
-                  <>
-                    Already have an account?{" "}
-                    <button
-                      type="button"
-                      className="text-primary hover:underline"
-                      onClick={() => setMode("sign-in")}
-                    >
-                      Sign in
-                    </button>
-                  </>
-                )}
-              </div>
-              <p className="text-xs text-center text-muted-foreground">
-                New access requests are reviewed before users can browse or submit activities.
-              </p>
-            </form>
-          </CardContent>
+                <CardTitle className="text-2xl">Check your email</CardTitle>
+                <CardDescription>
+                  We sent a sign-in link to <span className="font-medium text-foreground">{sentTo}</span>.
+                  Click the link in that email to continue. No password needed.
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <p className="text-sm text-center text-muted-foreground">
+                  The link expires after a short time. If it doesn't work, request a new one below.
+                </p>
+                <Button
+                  variant="outline"
+                  className="w-full"
+                  onClick={() => {
+                    setSentTo(null);
+                  }}
+                >
+                  Use a different email
+                </Button>
+                <p className="text-xs text-center text-muted-foreground">
+                  Trouble signing in? Contact{" "}
+                  <a href={`mailto:${SUPPORT_EMAIL}`} className="text-primary hover:underline">
+                    {SUPPORT_EMAIL}
+                  </a>
+                </p>
+              </CardContent>
+            </>
+          ) : (
+            <>
+              <CardHeader className="text-center">
+                <CardTitle className="text-2xl">Welcome to the AI Learning Activity Repository</CardTitle>
+                <CardDescription>
+                  {mode === "sign-in"
+                    ? "Enter your email and we'll send you a sign-in link. No password needed."
+                    : "Request access with your institutional email. We'll email you a link to get started."}
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <form onSubmit={handleSubmit} className="space-y-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="email">Email Address</Label>
+                    <Input
+                      id="email"
+                      type="email"
+                      placeholder="you@university.edu"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      required
+                    />
+                  </div>
+                  <Button type="submit" className="w-full" disabled={loading}>
+                    {loading
+                      ? "Sending link..."
+                      : mode === "sign-in"
+                        ? "Email me a sign-in link"
+                        : "Request access"}
+                  </Button>
+                  <div className="text-center text-sm text-muted-foreground">
+                    {mode === "sign-in" ? (
+                      <>
+                        New here?{" "}
+                        <button
+                          type="button"
+                          className="text-primary hover:underline"
+                          onClick={() => setMode("request")}
+                        >
+                          Request access
+                        </button>
+                      </>
+                    ) : (
+                      <>
+                        Already have an account?{" "}
+                        <button
+                          type="button"
+                          className="text-primary hover:underline"
+                          onClick={() => setMode("sign-in")}
+                        >
+                          Sign in
+                        </button>
+                      </>
+                    )}
+                  </div>
+                  <p className="text-xs text-center text-muted-foreground">
+                    New access requests are reviewed by our moderation team before you can browse or
+                    submit activities. Questions? Contact{" "}
+                    <a href={`mailto:${SUPPORT_EMAIL}`} className="text-primary hover:underline">
+                      {SUPPORT_EMAIL}
+                    </a>
+                  </p>
+                </form>
+              </CardContent>
+            </>
+          )}
         </Card>
       </div>
 
