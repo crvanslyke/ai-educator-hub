@@ -1,26 +1,17 @@
+# Make craig@AIGoesToCollege.com a second admin
 
+## Current state
+craig@AIGoesToCollege.com hasn't finished signing up yet, so there's no account to promote.
 
-## Remove the code entry step — make sign-in link-only
+## Steps
+1. Craig signs in with craig@AIGoesToCollege.com and fills out the short profile form. The account then shows up as "pending".
+2. Craig tells me it's done.
+3. I give that account moderator (admin) access. crvanslyke@gmail.com stays an admin too.
+4. I check that the account now shows as moderator.
 
-The sign-in flow will be simplified: the user enters their email, receives a magic link, and clicks it to sign in. No 6-digit code field.
+## Faster option
+crvanslyke@gmail.com can also do this with no help from me: once the new account is in the moderator dashboard queue, click Approve. That only grants educator access, though. Moderator access still needs step 3.
 
-### Changes
-
-**1. Simplify `src/pages/Auth.tsx`**
-- Remove the `code` state and `sent` state
-- Remove the two-step form (email → code entry)
-- Replace with a single form: enter email → "Email Me a Sign-In Link"
-- After submission, show a confirmation message ("Check your email for your sign-in link") with an option to resend or change email
-- Remove `verifyOtp` call entirely — authentication completes when the user clicks the link in their email
-- Keep `signInWithOtp` with `shouldCreateUser: true`
-
-**2. Update copy throughout**
-- Button: "Email Me a Sign-In Link" (not "Code")
-- Toast: "Check your email for your sign-in link"
-- Helper text: remove references to "code" and "6-digit"
-- Keep the note about preview mode but reword for link-based flow
-
-**3. No backend changes needed**
-- The `auth-email-hook` and magic-link template already handle the link correctly
-- The template already has the `{!token}` fallback that shows "Click the button below to sign in"
-
+## Technical details
+- A one-time data change replaces the user's role rows in user_roles with a single 'moderator' row, looked up by email from profiles.
+- No code changes.
