@@ -33,7 +33,7 @@ const Auth = () => {
     const { error } = await supabase.auth.signInWithOtp({
       email: normalizedEmail,
       options: {
-        emailRedirectTo: window.location.origin,
+        emailRedirectTo: window.location.origin + import.meta.env.BASE_URL,
       },
     });
     setLoading(false);
@@ -52,7 +52,7 @@ const Auth = () => {
     <div className="min-h-screen flex flex-col bg-muted/30">
       <nav className="border-b bg-background/95 backdrop-blur">
         <div className="container mx-auto flex h-16 items-center px-4">
-          <a href="/" className="flex items-center gap-2 font-semibold text-primary">
+          <a href={import.meta.env.BASE_URL} className="flex items-center gap-2 font-semibold text-primary">
             <BookOpen className="h-6 w-6" />
             <span>AI Learning Activity Repository</span>
           </a>

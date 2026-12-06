@@ -1,5 +1,2 @@
-project_id = "syeozgswmiaztghsvrfc"
-
-[functions]
-  [functions.auth-email-hook]
-    verify_jwt = false
+# Replace with your new Supabase project's reference ID if you use the Supabase CLI.
+project_id = "YOUR_SUPABASE_PROJECT_REF"

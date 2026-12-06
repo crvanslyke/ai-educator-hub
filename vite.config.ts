@@ -5,6 +5,8 @@ import { componentTagger } from "lovable-tagger";
 
 // https://vitejs.dev/config/
 export default defineConfig(({ mode }) => ({
+  // Set BASE_PATH (e.g. "/ai-educator-hub/") when the site is served from a subfolder.
+  base: process.env.BASE_PATH || "/",
   server: {
     host: "::",
     port: 8080,

@@ -91,7 +91,7 @@ const Onboarding = () => {
 
     toast.success("Profile created! Your account is now under review.");
     // Force a page reload to re-check auth state
-    window.location.href = "/pending";
+    window.location.href = `${import.meta.env.BASE_URL}pending`;
   };
 
   return (
