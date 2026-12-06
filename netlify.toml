@@ -1,0 +1,13 @@
+# Netlify build settings (Cloudflare Pages ignores this file and handles page refreshes on its own).
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+# Send every path to the app so refreshing an inner page works.
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
